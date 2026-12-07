@@ -11,9 +11,11 @@ export interface DiamondCardProps {
 }
 
 export default function DiamondCard({ diamond, priority = false }: DiamondCardProps) {
-  const [view, setView] = useState<"up" | "sheet">("up");
+  const [view, setView] = useState<"up" | "alt">("up");
+  // The second view is the 4-angle sheet where a stone has one, otherwise its video.
+  const second = diamond.sheet ? "sheet" : diamond.video ? "video" : null;
 
-  const imageSrc = view === "up" ? diamond.image : diamond.sheet;
+  const imageSrc = view === "alt" && diamond.sheet ? diamond.sheet : diamond.image;
 
   return (
     <article className="group relative flex flex-col bg-white border border-mist transition-all duration-500 hover:border-royal/60 hover:shadow-[0_20px_40px_-15px_rgba(15,42,82,0.1)]">
@@ -27,47 +29,61 @@ export default function DiamondCard({ diamond, priority = false }: DiamondCardPr
           className="relative block h-full w-full"
           aria-label={`View ${fmtCarat(diamond.carat)} carat ${diamond.shape} diamond`}
         >
-          <Image
-            src={imageSrc}
-            alt={`${diamond.shape} cut diamond, stock number ${stoneCode(diamond)}`}
-            fill
-            priority={priority}
-            sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
-            className="object-contain p-2 transition-transform duration-700 ease-out group-hover:scale-105"
-          />
+          {view === "alt" && second === "video" ? (
+            <video
+              src={diamond.video}
+              poster={diamond.image}
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="h-full w-full object-contain p-2"
+            />
+          ) : (
+            <Image
+              src={imageSrc}
+              alt={`${diamond.shape} cut diamond, stock number ${stoneCode(diamond)}`}
+              fill
+              priority={priority}
+              sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+              className="object-contain p-2 transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+          )}
         </Link>
 
         {/* Multi-view Switcher Toggle */}
-        <div className="absolute bottom-3 left-3 z-10 flex items-center gap-1 bg-white/95 backdrop-blur-xs p-1 border border-mist/80 shadow-xs">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setView("up");
-            }}
-            aria-label="View face-up image"
-            className={`px-2 py-0.5 text-[9px] uppercase tracking-[0.15em] transition-colors ${
-              view === "up" ? "bg-navy text-white font-medium" : "text-slate hover:text-navy"
-            }`}
-          >
-            Face
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setView("sheet");
-            }}
-            aria-label="View 4-angle cut sheet"
-            className={`px-2 py-0.5 text-[9px] uppercase tracking-[0.15em] transition-colors ${
-              view === "sheet" ? "bg-navy text-white font-medium" : "text-slate hover:text-navy"
-            }`}
-          >
-            4-Angle
-          </button>
-        </div>
+        {second && (
+          <div className="absolute bottom-3 left-3 z-10 flex items-center gap-1 bg-white/95 backdrop-blur-xs p-1 border border-mist/80 shadow-xs">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setView("up");
+              }}
+              aria-label="View face-up image"
+              className={`px-2 py-0.5 text-[9px] uppercase tracking-[0.15em] transition-colors ${
+                view === "up" ? "bg-navy text-white font-medium" : "text-slate hover:text-navy"
+              }`}
+            >
+              Face
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setView("alt");
+              }}
+              aria-label={second === "sheet" ? "View 4-angle cut sheet" : "Play video"}
+              className={`px-2 py-0.5 text-[9px] uppercase tracking-[0.15em] transition-colors ${
+                view === "alt" ? "bg-navy text-white font-medium" : "text-slate hover:text-navy"
+              }`}
+            >
+              {second === "sheet" ? "4-Angle" : "Video"}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Gemological Information Dossier */}

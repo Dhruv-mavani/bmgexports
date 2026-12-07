@@ -11,7 +11,7 @@ import { abs } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Collection — Diamonds in Stock",
   description:
-    "Browse diamonds from BMG Exports in radiant, cushion, oval and princess cuts. Filter by shape and carat, then enquire about any stone.",
+    "Browse diamonds from BMG Exports in round, oval, pear, heart, radiant, cushion, princess and moval cuts. Filter by shape and carat, then enquire about any stone.",
   alternates: { canonical: "/collection" },
 };
 

@@ -4,7 +4,7 @@ import { watchPath, watches } from "@/data/watches";
 import { abs } from "@/lib/site";
 
 // Update when content changes meaningfully (kept static so the sitemap is fully prerendered).
-const LAST_MODIFIED = "2026-10-26";
+const LAST_MODIFIED = "2026-12-07";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: { path: string; priority: number }[] = [

@@ -15,12 +15,13 @@ const trust = [
 export const metadata: Metadata = {
   title: { absolute: "BMG Exports — Lab-Grown Diamonds, Exported Worldwide" },
   description:
-    "Lab-grown diamonds in radiant, cushion, oval and princess cuts, supplied to jewellers, designers and collectors worldwide. Explore the anatomy of a diamond and send an enquiry to BMG Exports.",
+    "Lab-grown diamonds in round, oval, pear, heart, radiant, cushion, princess and moval cuts, supplied to jewellers, designers and collectors worldwide. Explore the anatomy of a diamond and send an enquiry to BMG Exports.",
   alternates: { canonical: "/" },
 };
 
 export default function Home() {
-  const featured = diamonds.filter((d) => d.featured);
+  // The home page shows certified stones only.
+  const featured = diamonds.filter((d) => d.featured && d.certification === "certified");
 
   return (
     <>

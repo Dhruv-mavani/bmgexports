@@ -37,8 +37,8 @@ export async function generateMetadata(props: PageProps<"/collection/[shape]/[id
     title: `${name} · ${stoneCode(d)}`,
     description,
     alternates: { canonical: stonePath(d) },
-    openGraph: { type: "website", title: name, description, images: [{ url: d.sheet, width: 1536, height: 1024, alt: name }] },
-    twitter: { card: "summary_large_image", title: name, description, images: [d.sheet] },
+    openGraph: { type: "website", title: name, description, images: [d.sheet ? { url: d.sheet, width: 1536, height: 1024, alt: name } : { url: d.image, alt: name }] },
+    twitter: { card: "summary_large_image", title: name, description, images: [d.sheet ?? d.image] },
   };
 }
 
@@ -58,6 +58,12 @@ export default async function DiamondPage(props: PageProps<"/collection/[shape]/
     ...(d.color ? [["Colour", d.color]] : []),
     ["Clarity", d.clarity],
     ...(d.cut ? [["Cut", d.cut]] : []),
+    ...(d.cutStyle ? [["Cutting style", d.cutStyle]] : []),
+    ...(d.polish ? [["Polish", d.polish]] : []),
+    ...(d.symmetry ? [["Symmetry", d.symmetry]] : []),
+    ...(d.measurements ? [["Measurements", d.measurements]] : []),
+    ...(d.depth ? [["Depth", `${d.depth}%`]] : []),
+    ...(d.table ? [["Table", `${d.table}%`]] : []),
     ...(originLabel(d) ? [["Origin", originLabel(d)!]] : []),
     ["Certification", certificationLabel(d)],
     ...(d.certificate?.number ? [["Report number", d.certificate.number]] : []),
@@ -76,7 +82,7 @@ export default async function DiamondPage(props: PageProps<"/collection/[shape]/
               description: `${name}, ${stoneSummary(d)}.`,
               sku: code,
               category: "Diamond",
-              image: [abs(d.image), abs(d.sheet)],
+              image: [d.image, d.sheet].filter((src) => src !== undefined).map(abs),
               url: abs(stonePath(d)),
               brand: { "@type": "Brand", name: SITE.name },
               additionalProperty: [
@@ -147,9 +153,10 @@ export default async function DiamondPage(props: PageProps<"/collection/[shape]/
           <DiamondZoomViewer
             primaryImage={d.image}
             sheetImage={d.sheet}
-            alt={`${d.shape} cut diamond — up, down, side and angled views`}
-            initialView="sheet"
-            aspectRatioClass="aspect-[3/2]"
+            video={d.video}
+            alt={d.sheet ? `${d.shape} cut diamond — up, down, side and angled views` : `${d.color} ${d.shape} diamond`}
+            initialView={d.sheet ? "sheet" : "face"}
+            aspectRatioClass={d.sheet ? "aspect-[3/2]" : "aspect-square"}
           />
           <div className="flex flex-col justify-between border border-mist/80 bg-white p-6 shadow-xs sm:p-8">
             <div>

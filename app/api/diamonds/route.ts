@@ -24,6 +24,7 @@ export function GET(request: Request) {
       url: abs(stonePath(d)),
       enquiry_url: abs(`/contact?stone=${d.id}`),
       image: abs(d.image),
+      ...(d.video ? { video: abs(d.video) } : {}),
     }));
 
   return Response.json(
